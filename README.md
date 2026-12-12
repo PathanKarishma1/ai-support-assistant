@@ -67,6 +67,11 @@ streamlit run app.py
 ```
 Get a free key at https://aistudio.google.com/apikey. On first start the app indexes the PDFs in `data/` automatically. You can also upload your own PDFs in the sidebar.
 
+This installs the lightweight setup: embeddings run through ChromaDB's ONNX build of the same `all-MiniLM-L6-v2` model, so PyTorch is not needed. To use PyTorch embeddings and the reranker experiment, also run `pip install -r requirements-extra.txt`. The evaluation numbers above were measured with the PyTorch version.
+
+## Deployment
+Deployed on Streamlit Community Cloud from this repository. The Gemini API key is stored in the platform's Secrets setting, never in the code. The app indexes the sample PDFs in `data/` on first start, so the database is rebuilt on every restart.
+
 ## Run the evaluations
 ```bash
 python eval.py --file eval_hard.json                           # compare all search modes (free, no API calls)

@@ -11,6 +11,14 @@ import os
 import re
 from pathlib import Path
 
+# Some cloud servers ship an old sqlite3 that ChromaDB rejects; use a newer one if installed.
+try:
+    __import__("pysqlite3")
+    import sys
+    sys.modules["sqlite3"] = sys.modules.pop("pysqlite3")
+except ImportError:
+    pass
+
 import chromadb
 from chromadb.utils import embedding_functions
 from dotenv import load_dotenv
@@ -19,6 +27,15 @@ from pypdf import PdfReader
 from rank_bm25 import BM25Okapi
 
 load_dotenv()
+
+# On Streamlit Community Cloud, settings live in "Secrets" instead of a .env file
+try:
+    import streamlit as st
+    for _key in ("GEMINI_API_KEY", "GEMINI_MODEL", "SEARCH_MODE", "MIN_SIMILARITY"):
+        if _key in st.secrets and _key not in os.environ:
+            os.environ[_key] = str(st.secrets[_key])
+except Exception:
+    pass  # no secrets configured (normal when running locally with a .env file)
 
 # Hide the harmless "non-text parts / thought_signature" warnings from Gemini
 logging.getLogger("google_genai.types").setLevel(logging.ERROR)
@@ -44,9 +61,14 @@ NOT_FOUND = "I couldn't find this in our documents. Please contact human support
 DATA_DIR.mkdir(exist_ok=True)
 
 # Embedding model runs locally and is free
-_embed_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
-    model_name="all-MiniLM-L6-v2"
-)
+try:
+    _embed_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
+        model_name="all-MiniLM-L6-v2"
+    )
+except Exception:
+    # sentence-transformers (PyTorch) is not installed, e.g. on a lightweight cloud install.
+    # ChromaDB's default is the SAME all-MiniLM-L6-v2 model running on ONNX, without PyTorch.
+    _embed_fn = embedding_functions.DefaultEmbeddingFunction()
 _db = chromadb.PersistentClient(path=DB_DIR)
 
 

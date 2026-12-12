@@ -1,0 +1,4 @@
+# Optional extras: PyTorch embeddings and the cross-encoder reranker experiment.
+# Install with: pip install -r requirements-extra.txt
+-r requirements.txt
+sentence-transformers
