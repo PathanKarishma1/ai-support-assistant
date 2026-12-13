@@ -4,7 +4,7 @@ A Retrieval-Augmented Generation (RAG) chatbot that answers customer questions *
 
 The demo knowledge base is a fictional online store called **ShopEase** (refund, shipping, warranty, account, offers and product-care policies, 6 short PDFs).
 
-**Live demo:** _add your link here_
+**Live demo:** https://ai-support-assistant-7upwpnezdtgbl6m4lszatn.streamlit.app/
 
 ![Chat demo](docs/chat.png)
 
