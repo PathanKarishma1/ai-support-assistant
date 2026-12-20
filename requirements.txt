@@ -4,4 +4,5 @@ chromadb
 google-genai
 python-dotenv
 rank-bm25
+tokenizers<1.0
 pysqlite3-binary; sys_platform == "linux"
